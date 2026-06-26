@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Manrope', system-ui, sans-serif; background: #FCF6F1; color: #15171A; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { text-decoration: none; color: inherit; }
+
+  /* ── Industry card wrapper (JS positions this) ── */
+  .jc-cw {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 168px;
+    transform: translate(-50%,-50%);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+    z-index: 3;
+  }
+
+  /* ── Inner card (CSS hover) ── */
+  .jc-c {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 80px;
+    padding: 0 16px;
+    border-radius: 20px;
+    background: #FEFCFA;
+    border: 1px solid rgba(45,45,45,0.08);
+    box-shadow: 0 2px 10px rgba(20,23,28,0.07), inset 0 0 0 0.5px rgba(255,255,255,0.8);
+    cursor: pointer;
+    text-align: center;
+    transition: background .22s ease, border-color .22s ease, box-shadow .22s ease, transform .2s ease;
+  }
+  .jc-c:hover {
+    background: #FFF0EA;
+    border-color: rgba(232,105,42,0.45);
+    box-shadow: 0 6px 22px rgba(20,23,28,0.11);
+    transform: scale(1.045);
+  }
+  .jc-cl {
+    font-family: 'Manrope', system-ui, sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: #23262B;
+    white-space: nowrap;
+  }
+  .jc-cl span { display: block; }
+  .jc-ca {
+    width: 22px;
+    height: 2px;
+    border-radius: 1px;
+    background: #F15A24;
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+</style>
+<script>
+(function () {
+  var clamp = function (v,a,b) { return Math.max(a, Math.min(b,v)); };
+  var ease  = function (t) { return t<0.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; };
+  var counted = false, ticking = false;
+
+  function countUp() {
+    var targets=[{n:150,s:'+'},{n:270,s:'+'},{n:15,s:'+'},{n:48,s:'h'}];
+    var dur=1200, start=performance.now();
+    function tick(now){
+      var t=clamp((now-start)/dur,0,1), e=1-Math.pow(1-t,3);
+      for(var i=0;i<targets.length;i++){var el=document.getElementById('jc-stat-'+i);if(el)el.textContent=Math.round(targets[i].n*e)+targets[i].s;}
+      if(t<1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  function resetCounters(){ for(var i=0;i<4;i++){var el=document.getElementById('jc-stat-'+i);if(el)el.textContent='0';} }
+
+  function apply() {
+    var wrap=document.getElementById('jc-scroll'); if(!wrap) return;
+    var p;
+    if(typeof window.__jcProgress==='number'){p=window.__jcProgress;}
+    else{var total=wrap.offsetHeight-window.innerHeight; p=clamp(total>0?-wrap.getBoundingClientRect().top/total:0,0,1);}
+    var W=window.innerWidth, H=window.innerHeight;
+
+    /* SCALE */
+    var ringPx=500, initScale=130/ringPx;
+    var maxScale=clamp(Math.min(W,H)*0.88/ringPx,1.25,2.00);
+    var zp=ease(clamp(p/0.68,0,1));
+    var scale=initScale+zp*(maxScale-initScale);
+
+    /* RING POSITION */
+    var recenter=(1-ease(clamp(p/0.28,0,1)))*-78;
+    var ring=document.getElementById('jc-ring');
+    if(ring) ring.style.transform='translate(calc(-50% + '+recenter+'px),-50%) scale('+scale+')';
+
+    /* ROTATION — thin decorative ring only */
+    var ringAngleDeg=clamp((p-0.30)/0.70,0,1)*1080;
+    var ringInner=document.getElementById('jc-ring-inner');
+    if(ringInner) ringInner.style.transform='rotate('+ringAngleDeg+'deg)';
+
+    /* LOGO TEXT */
+    var lt=document.getElementById('jc-logotext');
+    if(lt){lt.style.opacity=clamp(1-p/0.20,0,1);lt.style.transform='translate(calc(-50% + '+(recenter+160)+'px),-50%)';}
+
+    /* SCROLL HINT */
+    var hint=document.getElementById('jc-hint');
+    if(hint) hint.style.opacity=clamp(1-p/0.12,0,1);
+
+    /* PHASE A — headline + stats */
+    var pAin=ease(clamp((p-0.42)/0.14,0,1));
+    var pAout=ease(clamp((p-0.60)/0.10,0,1));
+    var pA=pAin*(1-pAout);
+    var pa=document.getElementById('jc-phase-a');
+    if(pa){pa.style.opacity=pA;pa.style.transform='translate(-50%,-50%) scale('+(0.9+0.1*pAin)+')';pa.style.pointerEvents=pA>0.05?'auto':'none';}
+
+    /* PHASE B — CHOOSE YOUR INDUSTRY */
+    var pB=ease(clamp((p-0.64)/0.12,0,1));
+    var pb=document.getElementById('jc-phase-b');
+    if(pb){pb.style.opacity=pB;pb.style.pointerEvents=pB>0.05?'auto':'none';}
+
+    /* COUNTERS */
+    if(!counted&&p>0.5){counted=true;countUp();}
+    if(counted&&p<0.4){counted=false;resetCounters();}
+
+    /* CARDS — fixed HTML pills on circular path */
+    var cardR=37*(ringPx/100)*scale; /* ring-center radius in viewport px */
+    var cws=document.querySelectorAll('.jc-cw');
+    for(var k=0;k<cws.length;k++){
+      var el=cws[k];
+      var i=parseInt(el.getAttribute('data-i'));
+      var ang=(-90+i*60)*Math.PI/180;
+      var cx=recenter+Math.cos(ang)*cardR;
+      var cy=Math.sin(ang)*cardR;
+      var t=ease(clamp((p-(0.72+k*0.022))/0.22,0,1));
+      var drift=(1-t)*10;
+      el.style.opacity=t;
+      el.style.transform='translate(calc(-50% + '+cx+'px), calc(-50% + '+(cy+drift)+'px))';
+      el.style.pointerEvents=t>0.3?'auto':'none';
+    }
+  }
+  window.__jcApply=apply;
+
+  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(function(){ticking=false;apply();});}}
+  function init(){
+    if(!document.getElementById('jc-scroll')){return requestAnimationFrame(init);}
+    window.addEventListener('scroll',onScroll,{passive:true});
+    window.addEventListener('resize',onScroll,{passive:true});
+    apply();
+  }
+  init();
+})();
+</script>
+</helmet>
+
+<div id="jc-scroll" style="position: relative; height: 620vh; background: #FCF6F1;">
+  <div id="jc-stage" style="position: sticky; top: 0; height: 100vh; overflow: hidden; background-color: #FCF6F1; background-image: linear-gradient(rgba(20,23,28,.028) 1px, transparent 1px), linear-gradient(90deg, rgba(20,23,28,.028) 1px, transparent 1px); background-size: 64px 64px;">
+
+    <!-- RING: thin decorative background (scale + position) -->
+    <div id="jc-ring" style="position: absolute; left: 50%; top: 50%; width: 500px; height: 500px; transform: translate(calc(-50% - 78px),-50%) scale(0.26);">
+      <!-- Spinning inner: only the decorative ring arcs rotate -->
+      <div id="jc-ring-inner" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 50% 50%; transform: rotate(0deg);">
+        <svg viewBox="0 0 100 100" width="500" height="500" style="display: block; overflow: visible;">
+          <!-- Thin warm-gray guide ring -->
+          <circle cx="50" cy="50" r="37" fill="none" stroke="rgba(130,120,108,0.22)" stroke-width="1.4"></circle>
+          <!-- Subtle orange accent arc ~45° -->
+          <circle cx="50" cy="50" r="37" fill="none" stroke="#F15A24" stroke-width="2.0" stroke-linecap="round" stroke-dasharray="29.1 203.4" transform="rotate(90 50 50)" opacity="0.48"></circle>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 6 INDUSTRY CARDS — HTML pills, fixed size, always horizontal -->
+    <div class="jc-cw" data-i="0" style="position: absolute; left: 50%; top: 50%;">
+      <a class="jc-c" href="index.html">
+        <div class="jc-cl"><span>Shared Services</span><span>GBS / GCC</span></div>
+        <div class="jc-ca"></div>
+      </a>
+    </div>
+
+    <div class="jc-cw" data-i="1" style="position: absolute; left: 50%; top: 50%;">
+      <a class="jc-c" href="financial-services.html">
+        <div class="jc-cl"><span>Financial Services</span><span>&amp; Banking</span></div>
+        <div class="jc-ca"></div>
+      </a>
+    </div>
+
+    <div class="jc-cw" data-i="2" style="position: absolute; left: 50%; top: 50%;">
+      <a class="jc-c" href="insurance.html">
+        <div class="jc-cl"><span>Insurance</span></div>
+        <div class="jc-ca"></div>
+      </a>
+    </div>
+
+    <div class="jc-cw" data-i="3" style="position: absolute; left: 50%; top: 50%;">
+      <a class="jc-c" href="/telecommunications">
+        <div class="jc-cl"><span>Telecommunications</span></div>
+        <div class="jc-ca"></div>
+      </a>
+    </div>
+
+    <div class="jc-cw" data-i="4" style="position: absolute; left: 50%; top: 50%;">
+      <a class="jc-c" href="healthcare.html">
+        <div class="jc-cl"><span>Healthcare</span><span>RCM / BPO</span></div>
+        <div class="jc-ca"></div>
+      </a>
+    </div>
+
+    <div class="jc-cw" data-i="5" style="position: absolute; left: 50%; top: 50%;">
+      <a class="jc-c" href="it-services.html">
+        <div class="jc-cl"><span>IT Services</span><span>&amp; Back Office</span></div>
+        <div class="jc-ca"></div>
+      </a>
+    </div>
+
+    <!-- LOGO TEXT (fades as ring zooms in) -->
+    <div id="jc-logotext" style="position: absolute; left: 50%; top: 50%; transform: translate(calc(-50% + 82px),-50%); display: flex; flex-direction: column; align-items: flex-start;">
+      <div style="position: relative; font-size: 52px; font-weight: 800; letter-spacing: -.025em; line-height: 1;">
+        <span style="color: #9CA1A6;">JC</span><span style="color: #F15A24;">360</span><span style="position: absolute; top: 5px; right: -18px; font-size: 16px; font-weight: 600; color: #9CA1A6;">&reg;</span>
+      </div>
+      <div style="margin-top: 10px; font-size: 12px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: #A39A90;">by JobCTRL</div>
+    </div>
+
+    <!-- PHASE A: Headline + Stats -->
+    <div id="jc-phase-a" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 260px; text-align: center; opacity: 0; pointer-events: none; z-index: 2;">
+      <h1 style="font-size: clamp(16px, 1.85vw, 21px); font-weight: 700; line-height: 1.27; letter-spacing: -.02em; color: #15171A;">Workforce &amp; Operations Intelligence for <span style="color: #F15A24;">Enterprise Teams</span></h1>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; margin-top: 20px;">
+        <div><div id="jc-stat-0" style="font-size: 22px; font-weight: 800; color: #F15A24; letter-spacing: -.025em;">0</div><div style="font-size: 10px; color: #8A929E; margin-top: 2px;">enterprise clients</div></div>
+        <div><div id="jc-stat-1" style="font-size: 22px; font-weight: 800; color: #F15A24; letter-spacing: -.025em;">0</div><div style="font-size: 10px; color: #8A929E; margin-top: 2px;">KPIs available</div></div>
+        <div><div id="jc-stat-2" style="font-size: 22px; font-weight: 800; color: #F15A24; letter-spacing: -.025em;">0</div><div style="font-size: 10px; color: #8A929E; margin-top: 2px;">years operating</div></div>
+        <div><div id="jc-stat-3" style="font-size: 22px; font-weight: 800; color: #F15A24; letter-spacing: -.025em;">0</div><div style="font-size: 10px; color: #8A929E; margin-top: 2px;">deployment possible</div></div>
+      </div>
+    </div>
+
+    <!-- PHASE B: Choose Your Industry -->
+    <div id="jc-phase-b" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); text-align: center; opacity: 0; pointer-events: none; z-index: 2;">
+      <div style="font-size: 12px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: #E8692A; white-space: nowrap;">Choose your industry</div>
+    </div>
+
+    <!-- SCROLL HINT -->
+    <div id="jc-hint" style="position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px;">
+      <span style="font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #A39A90;">Scroll</span>
+      <span style="width: 1px; height: 28px; background: linear-gradient(#C2C7CD, transparent);"></span>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+</body>
+</html>
