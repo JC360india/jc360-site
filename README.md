@@ -11,7 +11,22 @@ it-services.html        ← IT Services & Back Office (interaktív dashboard)
 healthcare.html         ← Healthcare landing page
 insurance.html          ← Insurance landing page
 support.js              ← Runtime az interaktív dashboardokhoz — NE TÖRÖLD!
+kpi-library.js          ← A kereshető KPI-könyvtár (141 KPI) — NE TÖRÖLD!
 ```
+
+## KPI-könyvtár (kereshető)
+
+Mind a 4 industry-oldalon a CTA előtt van egy `#kpis` szekció: egy
+kereshető KPI-katalógus (141 beépített KPI, 8 kategória), élő darabszámmal.
+A logikát és az adatot a `kpi-library.js` tartalmazza (egy helyen),
+az oldal csak egy `<div id="jckpi-app"></div>` placeholdert tesz be.
+Új KPI felvétele / szöveg módosítása: a `JCKPI_DATA` tömb a `kpi-library.js`
+fájl tetején. Az ipar-specifikus bevezető szöveg az adott `.html`-ben,
+a `#kpis` szekcióban szerkeszthető.
+
+> Megjegyzés: a hero-statisztikákban "270+ KPI" szerepel, a katalógus
+> viszont a wiki alapján 141 beépített KPI-t listáz (a Σ%/Δ% változatokkal
+> együtt). Érdemes a két számot összhangba hozni.
 
 ## FONTOS: support.js
 

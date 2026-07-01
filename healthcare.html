@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./kpi-library.js"></script>
 </head>
 <body>
 <x-dc>
@@ -215,6 +216,16 @@
         <p style="font-size:13.5px; line-height:1.55; color:#5E6672;">Application and workflow data pinpoints the repetitive tasks worth automating first.</p>
       </div>
     </div>
+  </section>
+
+  <!-- ============ KPI LIBRARY (searchable — rendered by kpi-library.js) ============ -->
+  <section id="kpis" style="padding: 64px 0 60px;">
+    <div style="max-width: 760px; margin-bottom: 8px;">
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #F15A24;">The complete KPI library</span>
+      <h2 style="font-size: 32px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; margin-top: 14px; color: #15171A;">Every metric a healthcare, RCM or BPO operation could ask for — in one searchable library.</h2>
+      <p style="font-size: 16px; line-height: 1.6; color: #5E6672; margin-top: 14px;">The examples above are only a starting point. JC360 isn't limited to healthcare — it measures <b style="color:#15171A;font-weight:700;">141 operational KPIs out of the box</b>, from work time and productivity to task-level effort, idle time, location and call activity — and builds <b style="color:#15171A;font-weight:700;">unlimited custom KPIs</b> on any claim, account or delivery process you run. Search the live catalogue below to see exactly what we can measure.</p>
+    </div>
+    <div id="jckpi-app"></div>
   </section>
 
   <!-- ============ FINAL CTA ============ -->
